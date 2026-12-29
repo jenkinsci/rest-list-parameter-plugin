@@ -256,9 +256,9 @@ Once the values arrive, the parameter shows them in its dropdown or multi-select
 
 * While any parameter is still loading, the form is not submitted; clicking `Build` shows `Values are still loading` beneath the parameters still loading.
 A parameter whose load failed does not block the form: the submitted value is validated as usual.
-* A failed load shows its error beneath the parameter with a `Retry` action.
+* A failed load shows its error beneath the parameter; use the refresh button to load the values again.
 Users who can configure the job also see the endpoint URL (without query string and user info), the page that failed, the HTTP status or exception type and the duration; response bodies and secrets are never shown.
-* The refresh button next to each parameter loads its values again, bypassing all caches.
+* The refresh button to the right of each parameter loads its values again, bypassing all caches.
 The selected entry stays selected if it is still offered, and custom values picked with validation disabled are kept, in the dropdown as in a multi-select.
 * With `Enable Value Validation` unchecked, a `REST List Parameter` also accepts a value that is not among the entries: type it into the dropdown's search field and pick `Use "<text>"`, and it is submitted verbatim.
 * Loading the values requires the Build permission on the job.

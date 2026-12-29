@@ -92,9 +92,6 @@ jQuery3.noConflict();
     this.refresh.addEventListener("click", function () {
       self.load(true);
     });
-    this.error.querySelector(".rlp-retry").addEventListener("click", function () {
-      self.load(true);
-    });
   }
 
   Parameter.prototype.load = function (forced) {

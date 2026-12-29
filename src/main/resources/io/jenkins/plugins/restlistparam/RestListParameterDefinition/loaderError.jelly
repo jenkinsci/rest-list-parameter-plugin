@@ -6,6 +6,5 @@
        data-label-page="${%page}" data-label-duration="${%ms}">
     <div class="error rlp-error-message"/>
     <div class="rlp-details" hidden="hidden"/>
-    <button type="button" class="jenkins-button jenkins-button--tertiary rlp-retry">${%Retry}</button>
   </div>
 </j:jelly>

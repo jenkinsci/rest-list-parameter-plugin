@@ -1,13 +1,74 @@
+/* The field and its refresh action share the first row, the hint and the error span the rows below. A grid needs no
+   wrapper around the select, which must directly follow the hidden name input. */
+[data-rlp-loader] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0.25rem;
+}
+
+[data-rlp-loader] > * {
+  grid-column: 1 / -1;
+}
+
+[data-rlp-loader] > select,
+[data-rlp-loader] > .select2-container {
+  grid-area: 1 / 1;
+}
+
+/* Until Select2 replaces it, the native select has the size of the final control, so that the form does not move.
+   The invisible strut sets the height of the row as the one in select2-jenkins.css does for the control; the select
+   adds no height of its own, even as a list box, and fills the row. */
+[data-rlp-state="loading"]::before {
+  content: "\200b";
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: 0;
+  min-height: 38px;
+  padding: var(--form-input-padding);
+  padding-inline: 0;
+  border: solid transparent;
+  border-width: var(--jenkins-border-width, 2px) 0;
+  line-height: normal;
+}
+
+[data-rlp-state="loading"] > select:not(.select2-hidden-accessible) {
+  height: 0;
+  min-height: 100%;
+  border: var(--jenkins-border-width, 2px) solid var(--input-border);
+  border-radius: var(--form-input-border-radius);
+  background-color: var(--input-color);
+  box-shadow: none;
+  color: var(--text-color);
+  opacity: 0.5;
+}
+
+/* The spinner takes the place of the button, which keeps its space while it is hidden. At the top of the row, they
+   stay level with the first line of a growing multi-select. */
 .rlp-controls {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 1.75rem;
-  margin-top: 0.25rem;
+  display: grid;
+  grid-area: 1 / 2;
+  align-self: start;
+  place-items: center;
+}
+
+.rlp-controls > * {
+  grid-area: 1 / 1;
 }
 
 .rlp-controls .rlp-refresh {
-  margin-left: auto;
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  padding: 0;
+}
+
+[data-rlp-state="loading"] > .rlp-controls .rlp-refresh {
+  visibility: hidden;
+}
+
+/* core leaves a gap between the spinner and its text, which is not visible here */
+.rlp-loading::before {
+  margin-right: 0;
 }
 
 .rlp-hint {

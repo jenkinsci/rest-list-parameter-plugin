@@ -241,8 +241,8 @@ class ChangeNotificationJenkinsTest {
   // Stale responses
 
   /**
-   * Refresh and Retry are disabled while a load is in flight, so a response only goes stale after the browser
-   * watchdog ({@code fetchTimeout} + 30 s) ended its load and the user retried. The loader's callbacks are held back
+   * Refresh is disabled while a load is in flight, so a response only goes stale after the browser watchdog
+   * ({@code fetchTimeout} + 30 s) ended its load and the user refreshed again. The loader's callbacks are held back
    * by replacing the bound proxy's {@code load}.
    */
   @Test
@@ -262,11 +262,11 @@ class ChangeNotificationJenkinsTest {
       assertEquals("error", parameter(page, "p").getAttribute("data-rlp-state"), "the watchdog ended the refresh");
       assertEquals(List.of("p=v2", "p="), changes(page));
 
-      ((HtmlElement) parameter(page, "p").querySelector(".rlp-retry")).click();
+      ((HtmlElement) parameter(page, "p").querySelector(".rlp-refresh")).click();
       page.executeJavaScript("window.rlpPending[0](" + OK_RESPONSE + ");");
       page.getWebClient().waitForBackgroundJavaScript(500);
 
-      assertEquals("loading", parameter(page, "p").getAttribute("data-rlp-state"), "the retry is still in flight");
+      assertEquals("loading", parameter(page, "p").getAttribute("data-rlp-state"), "the second refresh is still in flight");
       assertEquals(List.of("p=v2", "p="), changes(page), "the stale response is ignored");
 
       page.executeJavaScript("window.rlpPending[1](" + OK_RESPONSE + ");");

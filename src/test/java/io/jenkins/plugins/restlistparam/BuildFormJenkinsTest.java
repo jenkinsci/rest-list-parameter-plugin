@@ -50,6 +50,7 @@ class BuildFormJenkinsTest {
 
       assertEquals(2, page.querySelectorAll(BuildForms.LOADING).size(), "both parameters show their loading state");
       assertNotNull(page.querySelector(".jenkins-spinner"));
+      assertEquals("Loading values", page.querySelector(".jenkins-spinner .jenkins-visually-hidden").getTextContent());
       assertEquals(0, stub.requests().size());
     }
   }
@@ -357,7 +358,7 @@ class BuildFormJenkinsTest {
   // Fetch errors are shown on the form
 
   @Test
-  void retryAfterRecovery(JenkinsRule r) throws Exception {
+  void refreshAfterRecovery(JenkinsRule r) throws Exception {
     try (StubHttpServer stub = new StubHttpServer()) {
       stub.respond("/list", 503, "text/plain", "down");
       FreeStyleProject project = project(r, single(stub, "p", 0, ""));
@@ -366,10 +367,12 @@ class BuildFormJenkinsTest {
       assertFalse(error.hasAttribute("hidden"), "error is shown");
       assertTrue(error.asNormalizedText().contains("Encountered Http Server Error: 503"), error.asNormalizedText());
       assertTrue(((HtmlSelect) parameter(page, "p").querySelector("select")).getOptions().isEmpty());
+      assertTrue(error.getElementsByTagName("button").isEmpty(), "refresh is the only action");
+      DomElement refresh = parameter(page, "p").querySelector(".rlp-refresh");
+      assertFalse(refresh.hasAttribute("disabled"), "refresh is enabled");
       stub.respondJson("/list", "[\"v1.0\"]");
 
-      ((HtmlElement) error.querySelector(".rlp-retry")).click();
-      BuildForms.waitUntilLoaded(page);
+      refresh(page, "p");
 
       assertTrue(error.hasAttribute("hidden"), "error is gone");
       assertEquals(List.of("v1.0"), texts(((HtmlSelect) parameter(page, "p").querySelector("select")).getOptions()));
