@@ -13,7 +13,10 @@
   color: var(--text-color);
 }
 
-/* Selection box, single and multiple */
+/*
+ * Selection box, single and multiple. --form-input-padding holds one or two values depending on the Jenkins version,
+ * so it is only valid as a whole padding value; the sides that differ are set after it.
+ */
 
 .select2-container--jenkins .select2-selection {
   box-sizing: border-box;
@@ -44,7 +47,9 @@
 
 .select2-container--jenkins .select2-selection--single .select2-selection__rendered {
   flex: 1;
-  padding: 0 calc(13px + 12px + 0.5rem) 0 var(--form-input-padding);
+  padding: var(--form-input-padding);
+  padding-block: 0;
+  padding-right: calc(13px + 12px + 0.5rem);
   color: var(--text-color);
   line-height: 1.5;
 }
@@ -94,7 +99,8 @@
   box-sizing: border-box;
   min-height: calc(var(--rlp-min-height) - 2 * var(--rlp-border-width));
   margin: 0;
-  padding: 0.25rem calc(var(--form-input-padding) - 0.25rem);
+  padding: var(--form-input-padding);
+  padding-block: 0.25rem;
   list-style: none;
 }
 
@@ -135,7 +141,7 @@
 .select2-container--jenkins .select2-selection--multiple .select2-search--inline .select2-search__field {
   min-width: 8ch;
   margin: 0;
-  padding: 0.15rem 0.25rem;
+  padding: 0.15rem 0;
   border: none;
   background: transparent;
   color: var(--text-color);
@@ -152,6 +158,14 @@
 }
 
 /* The open list: a floating panel, offset from the control, like Jenkins' dropdown menus */
+
+/*
+ * In a dialog the list is attached to the dialog itself, only while it is open. Jenkins' dialogs hide their overflow,
+ * which would cut the list off at the edge of a short form; their contents scroll in an element of their own.
+ */
+dialog.jenkins-dialog:has(> .select2-container--jenkins) {
+  overflow: visible;
+}
 
 .select2-container--jenkins .select2-dropdown {
   overflow: hidden;
@@ -201,6 +215,11 @@
   max-height: min(20rem, 60vh);
   padding: 0.4rem;
   overflow-y: auto;
+}
+
+/* A dialog cannot be scrolled to a list that leaves the window, so the list has to fit above or below its control. */
+dialog > .select2-container--jenkins .select2-results > .select2-results__options {
+  max-height: min(20rem, calc(50vh - 5.5rem));
 }
 
 /* Options, marked like .jenkins-dropdown__item */
