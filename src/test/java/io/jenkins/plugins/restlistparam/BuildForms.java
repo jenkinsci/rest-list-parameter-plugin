@@ -51,6 +51,24 @@ public final class BuildForms {
     return wc.getPage(new URL(wc.getContextPath() + job.getUrl() + "build?delay=0sec"));
   }
 
+  /**
+   * Opens the build form of {@code job} inside a modal dialog, as core's job page shows it since 2.596, and waits until
+   * every REST parameter has loaded there. The baseline's core has no such dialog, so the full-page form is moved into
+   * one, and the parameters are then loaded again: their dropdowns are created in the dialog.
+   */
+  public static HtmlPage openInDialog(final JenkinsRule r, final Job<?, ?> job) throws Exception {
+    HtmlPage page = open(r, job);
+    page.executeJavaScript(
+      "var dialog = document.createElement('dialog');"
+        + "document.body.appendChild(dialog);"
+        + "dialog.appendChild(document.querySelector('form[name=parameters]'));"
+        + "dialog.showModal();");
+    for (DomNode refresh : page.querySelectorAll("dialog .rlp-refresh")) {
+      ((HtmlElement) refresh).click();
+    }
+    return waitUntilLoaded(page);
+  }
+
   public static HtmlPage waitUntilLoaded(final HtmlPage page) {
     return waitUntilLoaded(page, DEFAULT_TIMEOUT);
   }
@@ -66,7 +84,7 @@ public final class BuildForms {
     throw new AssertionError("no parameter " + name);
   }
 
-  /** Opens the Select2 dropdown of the parameter {@code name}; its panel is appended to the page's body. */
+  /** Opens the Select2 dropdown of the parameter {@code name}; its panel is appended to the form's dialog or the body. */
   public static void openDropdown(final HtmlPage page, final String name) throws Exception {
     DomElement selection = parameter(page, name).querySelector(".select2-selection");
     assertNotNull(selection, "select2 did not enhance the parameter");

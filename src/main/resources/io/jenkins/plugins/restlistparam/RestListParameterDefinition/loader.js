@@ -230,6 +230,14 @@ jQuery3.noConflict();
   }
 
   /**
+   * The element the open list is attached to. A modal dialog makes everything outside it inert and is drawn above it,
+   * so on a form in a dialog the list has to be inside that dialog (#286).
+   */
+  function dropdownParent(select) {
+    return jQuery3(select.closest("dialog") || document.body);
+  }
+
+  /**
    * Offers text that is not shown by any option as a value of its own. Select2 turns what this returns into an
    * option of the dropdown, and into an option of the select when the user picks it.
    */
@@ -284,6 +292,7 @@ jQuery3.noConflict();
 
     var options = {
       theme: THEME,
+      dropdownParent: dropdownParent(select),
       // the search field is how a value that is not listed is typed, so it is always shown
       minimumResultsForSearch: 0,
       tags: true,
@@ -319,7 +328,11 @@ jQuery3.noConflict();
       empty.selected = emptySelected;
     }
 
-    var options = { theme: THEME, minimumResultsForSearch: SEARCH_THRESHOLD };
+    var options = {
+      theme: THEME,
+      dropdownParent: dropdownParent(select),
+      minimumResultsForSearch: SEARCH_THRESHOLD
+    };
     // When the parameter does not allow an empty value, use a placeholder so the
     // user is prompted to pick a real option. When empty values are allowed, the
     // first <option value=""> rendered by index.jelly must remain a real
@@ -370,6 +383,7 @@ jQuery3.noConflict();
     // With validation disabled, tags mode lets the user type entries that are not in the list.
     jQuery3(select).select2({
       theme: THEME,
+      dropdownParent: dropdownParent(select),
       placeholder: "Select one or more options",
       tags: tags,
       createTag: createTag(select),

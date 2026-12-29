@@ -537,10 +537,74 @@ class BuildFormJenkinsTest {
     }
   }
 
+  // A form in a modal dialog: everything outside the dialog is inert, so the open list must be inside it (#286)
+
+  @Test
+  void strictDropdownOpensInsideTheDialog(JenkinsRule r) throws Exception {
+    try (StubHttpServer stub = listStub(entriesJson(25))) {
+      FreeStyleProject project = project(r, single(stub, "p", 0, ""));
+      HtmlPage page = BuildForms.openInDialog(r, project);
+
+      BuildForms.typeInDropdown(page, "p", "v17");
+      assertListIsChildOf("dialog", page);
+      BuildForms.pickShownOption(page, "v17");
+
+      HtmlSelect select = parameter(page, "p").querySelector("select");
+      assertEquals(List.of("v17"), texts(select.getSelectedOptions()));
+    }
+  }
+
+  @Test
+  void customValueIsPickedInsideTheDialog(JenkinsRule r) throws Exception {
+    try (StubHttpServer stub = listStub("[\"v1.0\", \"v1.1\"]")) {
+      RestListParameterDefinition def = single(stub, "p", 0, "");
+      def.setEnableValidation(false);
+      HtmlPage page = BuildForms.openInDialog(r, project(r, def));
+
+      BuildForms.typeInDropdown(page, "p", "v0.9");
+      assertListIsChildOf("dialog", page);
+      BuildForms.pickShownOption(page, BuildForms.customLabel("v0.9"));
+
+      HtmlSelect select = parameter(page, "p").querySelector("select");
+      assertEquals(List.of("v0.9"), texts(select.getSelectedOptions()));
+    }
+  }
+
+  @Test
+  void multiSelectOpensInsideTheDialog(JenkinsRule r) throws Exception {
+    try (StubHttpServer stub = listStub(ENTRIES_JSON)) {
+      HtmlPage page = BuildForms.openInDialog(r, project(r, multi(stub, "m", "")));
+
+      BuildForms.openDropdown(page, "m");
+      assertListIsChildOf("dialog", page);
+      BuildForms.pickShownOption(page, "Alpha");
+      BuildForms.pickOption(page, "m", "Gamma");
+
+      HtmlSelect select = parameter(page, "m").querySelector("select");
+      assertEquals(List.of("Alpha", "Gamma"), texts(select.getSelectedOptions()));
+    }
+  }
+
+  @Test
+  void dropdownOfTheFullPageFormOpensInTheBody(JenkinsRule r) throws Exception {
+    try (StubHttpServer stub = listStub(ENTRIES_JSON)) {
+      HtmlPage page = BuildForms.open(r, project(r, named(stub, "", false)));
+
+      BuildForms.openDropdown(page, "p");
+
+      assertListIsChildOf("body", page);
+    }
+  }
+
   /** A Json array of {@code count} values {@code v1} … {@code v<count>}. */
   private static String entriesJson(final int count) {
     return "[" + java.util.stream.IntStream.rangeClosed(1, count)
       .mapToObj(index -> "\"v" + index + "\"").collect(java.util.stream.Collectors.joining(", ")) + "]";
+  }
+
+  private static void assertListIsChildOf(final String parent, final HtmlPage page) {
+    assertNotNull(page.querySelector(parent + " > .select2-container--open .select2-results"),
+      "the open list is a child of the " + parent);
   }
 
   private static void refresh(final HtmlPage page, final String name) throws Exception {
