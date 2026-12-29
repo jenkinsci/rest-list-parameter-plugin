@@ -29,6 +29,16 @@
   transition: var(--standard-transition);
 }
 
+/* An invisible strut as high as the text and padding of a Jenkins select: some versions exceed the minimum height.
+   --form-input-padding holds one or two values, so it cannot be part of a calc(). */
+.select2-container--jenkins .select2-selection::before {
+  content: "\200b";
+  width: 0;
+  padding: var(--form-input-padding);
+  padding-inline: 0;
+  line-height: normal;
+}
+
 .select2-container--jenkins .select2-selection:hover {
   border-color: var(--input-border-hover);
 }
@@ -88,11 +98,14 @@
 }
 
 .select2-container--jenkins .select2-selection--multiple {
+  display: flex;
   cursor: text;
 }
 
 .select2-container--jenkins .select2-selection--multiple .select2-selection__rendered {
   display: flex;
+  flex: 1;
+  min-width: 0;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
@@ -169,12 +182,15 @@ dialog.jenkins-dialog:has(> .select2-container--jenkins) {
 
 .select2-container--jenkins .select2-dropdown {
   overflow: hidden;
-  border: none;
+  /* sets the panel off from a dialog, which has the same background in the dark theme */
+  border: 1px solid color-mix(in sRGB, var(--text-color) 10%, transparent);
   border-radius: 15px;
-  background: color-mix(in sRGB, var(--background) 85%, transparent);
-  -webkit-backdrop-filter: var(--dropdown-backdrop-filter);
-  backdrop-filter: var(--dropdown-backdrop-filter);
-  box-shadow: var(--dropdown-box-shadow);
+  /* Jenkins has the elevation tokens since about 2.596 and had the dropdown tokens until 2.568; between them, neither */
+  background: var(--elevation-3-background, var(--background));
+  box-shadow: var(
+    --elevation-3-box-shadow,
+    var(--dropdown-box-shadow, 0 0 0 1px var(--input-border), 0 10px 30px rgb(0 0 0 / 20%))
+  );
   color: var(--text-color);
 }
 

@@ -2,7 +2,7 @@
 <!-- Loading indicator, refresh action and submission hint of a REST parameter on the build form; expects ${id}. -->
 <j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout">
   <div class="rlp-controls">
-    <span id="${id}-loading" class="jenkins-spinner rlp-loading">${%Loading values}</span>
+    <span id="${id}-loading" class="jenkins-spinner rlp-loading"><span class="jenkins-visually-hidden">${%Loading values}</span></span>
     <button id="${id}-refresh" type="button" class="jenkins-button jenkins-button--tertiary rlp-refresh"
             title="${%Refresh values}" tooltip="${%Refresh values}" disabled="disabled">
       <l:icon src="symbol-refresh" class="icon-sm"/>
